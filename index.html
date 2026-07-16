@@ -431,6 +431,51 @@
     .streak-dots{ margin-left:0; order:3; width:100%; justify-content:flex-start; }
   }
 
+  /* ---------- NOTES PANEL ---------- */
+  .notes-panel{
+    max-width:900px;
+    margin:12px auto 0;
+    padding:0 24px;
+  }
+  .notes-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .notes-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--limestone);
+  }
+  .notes-saved{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--verdant);
+    opacity:0;
+    transition:opacity 0.3s;
+  }
+  .notes-saved.show{ opacity:1; }
+  #notesBox{
+    width:100%;
+    min-height:90px;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-left:3px solid var(--ember-dim);
+    border-radius:var(--radius);
+    color:var(--limestone);
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    line-height:1.5;
+    padding:12px 14px;
+    resize:vertical;
+    outline:none;
+    transition:border-color 0.15s;
+  }
+  #notesBox::placeholder{ color:var(--ash-dim); }
+  #notesBox:focus{ border-color:var(--ember); }
+
   /* ---------- START HERE PANEL ---------- */
   .start-here{
     max-width:900px;
@@ -598,6 +643,91 @@
     padding:40px;
   }
 
+  /* ---------- SYNC PANEL ---------- */
+  .sync-panel{
+    max-width:900px;
+    margin:8px auto 0;
+    padding:0 24px;
+  }
+  .sync-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:var(--radius);
+    padding:10px 14px;
+  }
+  .sync-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:var(--limestone);
+  }
+  .sync-status{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--steel);
+  }
+  .sync-body{
+    border:1px solid var(--seam);
+    border-top:none;
+    border-radius:0 0 var(--radius) var(--radius);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .sync-note{
+    font-size:12px;
+    color:var(--ash);
+    line-height:1.6;
+  }
+  .sync-link{
+    font-size:12.5px;
+    color:var(--steel);
+    text-decoration:none;
+    border-bottom:1px dotted currentColor;
+    width:fit-content;
+  }
+  .sync-link:hover{ color:var(--ember); }
+  #tokenInput, #gistIdInput{
+    background:var(--anthracite-2);
+    border:1px solid var(--seam);
+    color:var(--limestone);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    padding:9px 12px;
+    border-radius:var(--radius);
+    outline:none;
+    width:100%;
+  }
+  #tokenInput:focus, #gistIdInput:focus{ border-color:var(--steel); }
+  .sync-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sync-btn{
+    background:rgba(107,143,163,0.12);
+    border:1px solid var(--steel);
+    color:var(--steel);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    padding:8px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+  }
+  .sync-btn:hover{ background:rgba(107,143,163,0.22); }
+  .sync-btn.secondary{
+    background:transparent;
+    border-color:var(--seam);
+    color:var(--ash);
+  }
+  .sync-btn.secondary:hover{ border-color:var(--danger); color:var(--danger); }
+  .sync-hint{
+    font-size:11.5px;
+    color:var(--verdant);
+    line-height:1.5;
+  }
+
   @media (max-width:600px){
     .stratum-title{ font-size:17px; }
     .mini-track{ width:50px; }
@@ -624,6 +754,14 @@
 
 <div class="streak-bar" id="streakBar"></div>
 
+<div class="notes-panel">
+  <div class="notes-header">
+    <span class="notes-title">📌 Quick Notes</span>
+    <span class="notes-saved" id="notesSaved"></span>
+  </div>
+  <textarea id="notesBox" placeholder="Jot down anything you want to remember at a glance — tricky formulas, weak topics, exam-day checklist…"></textarea>
+</div>
+
 <div class="gauge-wrap">
   <div class="gauge-label">
     <span>OVERALL DEPTH</span>
@@ -647,6 +785,24 @@
 </div>
 
 <div class="strata" id="strata"></div>
+
+<div class="sync-panel">
+  <div class="sync-header" id="syncToggle">
+    <span class="sync-title">☁ Cross-Device Sync</span>
+    <span class="sync-status" id="syncStatus">Not set up</span>
+  </div>
+  <div class="sync-body" id="syncBody" style="display:none;">
+    <p class="sync-note">Syncs automatically between your devices using a private GitHub Gist (invisible to anyone else). Set this up once here, then paste the same Gist ID on any other device — no separate account needed since you already have GitHub.</p>
+    <a class="sync-link" href="https://github.com/settings/tokens/new?scopes=gist&description=CIL-Tracker-Sync" target="_blank" rel="noopener">1. Create a GitHub token (scope pre-selected) →</a>
+    <input type="password" id="tokenInput" placeholder="Paste your token here (starts with ghp_ or github_pat_)">
+    <input type="text" id="gistIdInput" placeholder="Gist ID — leave blank on your FIRST device only">
+    <div class="sync-actions">
+      <button class="sync-btn" id="saveSyncBtn">Save &amp; Sync Now</button>
+      <button class="sync-btn secondary" id="clearSyncBtn">Disconnect</button>
+    </div>
+    <p class="sync-hint" id="syncHint"></p>
+  </div>
+</div>
 
 <div class="footer">
   <span class="footer-note" id="footerCount">0 / 0 seams cleared</span>
@@ -1036,6 +1192,7 @@ function loadProgress(){
 function saveProgress(){
   try{
     localStorage.setItem('cil_mt_system_progress', JSON.stringify(progress));
+    markChanged();
   }catch(e){
     console.error('Failed to save progress', e);
   }
@@ -1113,6 +1270,7 @@ function loadFlags(){
 function saveFlags(){
   try{
     localStorage.setItem('cil_mt_system_flags', JSON.stringify(flagged));
+    markChanged();
   }catch(e){
     console.error('Failed to save flags', e);
   }
@@ -1136,6 +1294,7 @@ function loadStudyDates(){
 function saveStudyDates(){
   try{
     localStorage.setItem('cil_mt_study_dates', JSON.stringify(studyDates));
+    markChanged();
   }catch(e){
     console.error('Failed to save study dates', e);
   }
@@ -1263,11 +1422,46 @@ function pickRandomTopic(){
   }
 }
 
+function loadNotes(){
+  try{
+    const raw = localStorage.getItem('cil_mt_notes');
+    const box = document.getElementById('notesBox');
+    if(box) box.value = raw || '';
+  }catch(e){
+    console.error('Failed to load notes', e);
+  }
+}
+
+let notesSaveTimeout;
+function initNotesAutosave(){
+  const box = document.getElementById('notesBox');
+  if(!box) return;
+  box.addEventListener('input', (e) => {
+    clearTimeout(notesSaveTimeout);
+    notesSaveTimeout = setTimeout(() => {
+      try{
+        localStorage.setItem('cil_mt_notes', e.target.value);
+        markChanged();
+        const savedEl = document.getElementById('notesSaved');
+        if(savedEl){
+          savedEl.textContent = 'Saved';
+          savedEl.classList.add('show');
+          setTimeout(() => { savedEl.classList.remove('show'); }, 1200);
+        }
+      }catch(err){
+        console.error('Failed to save notes', err);
+      }
+    }, 500);
+  });
+}
+
 function init(){
   strataEl.innerHTML = '<div class="loading">Loading your dig log&hellip;</div>';
   loadProgress();
   loadFlags();
   loadStudyDates();
+  loadNotes();
+  initNotesAutosave();
   render();
   renderCountdowns();
   renderStreak();
@@ -1324,6 +1518,176 @@ document.getElementById('importInput').addEventListener('change', (e) => {
   reader.readAsText(file);
   e.target.value = '';
 });
+
+/* ---------- CROSS-DEVICE SYNC (private GitHub Gist) ---------- */
+const SYNC_FILENAME = 'cil-mt-sync-data.json';
+let syncDebounce;
+
+function getSyncConfig(){
+  return {
+    token: localStorage.getItem('cil_mt_gh_token') || '',
+    gistId: localStorage.getItem('cil_mt_gist_id') || ''
+  };
+}
+
+function saveSyncConfig(token, gistId){
+  if(token) localStorage.setItem('cil_mt_gh_token', token); else localStorage.removeItem('cil_mt_gh_token');
+  if(gistId) localStorage.setItem('cil_mt_gist_id', gistId); else localStorage.removeItem('cil_mt_gist_id');
+}
+
+function touchUpdated(){
+  localStorage.setItem('cil_mt_updated_at', String(Date.now()));
+}
+
+function markChanged(){
+  touchUpdated();
+  scheduleSync();
+}
+
+function scheduleSync(){
+  const {token, gistId} = getSyncConfig();
+  if(!token || !gistId) return;
+  clearTimeout(syncDebounce);
+  syncDebounce = setTimeout(() => { pushToGist(); }, 2500);
+}
+
+function buildSyncBlob(){
+  const box = document.getElementById('notesBox');
+  return {
+    progress, flagged, studyDates,
+    notes: box ? box.value : '',
+    updatedAt: parseInt(localStorage.getItem('cil_mt_updated_at') || '0', 10) || Date.now()
+  };
+}
+
+function setSyncStatus(text){
+  const el = document.getElementById('syncStatus');
+  if(el) el.textContent = text;
+}
+
+function adoptRemote(remote){
+  progress = remote.progress || {};
+  flagged = remote.flagged || {};
+  studyDates = remote.studyDates || [];
+  const notesVal = remote.notes || '';
+  localStorage.setItem('cil_mt_system_progress', JSON.stringify(progress));
+  localStorage.setItem('cil_mt_system_flags', JSON.stringify(flagged));
+  localStorage.setItem('cil_mt_study_dates', JSON.stringify(studyDates));
+  localStorage.setItem('cil_mt_notes', notesVal);
+  localStorage.setItem('cil_mt_updated_at', String(remote.updatedAt || Date.now()));
+  const box = document.getElementById('notesBox');
+  if(box) box.value = notesVal;
+  render();
+  renderStreak();
+}
+
+async function pullFromGist(){
+  const {token, gistId} = getSyncConfig();
+  if(!token || !gistId) return;
+  setSyncStatus('Syncing…');
+  try{
+    const res = await fetch('https://api.github.com/gists/' + gistId, {
+      headers: {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json'}
+    });
+    if(!res.ok) throw new Error('Fetch failed: ' + res.status);
+    const data = await res.json();
+    const file = data.files && data.files[SYNC_FILENAME];
+    if(!file) throw new Error('Sync file not found in this gist');
+    const remote = JSON.parse(file.content);
+    const localUpdatedAt = parseInt(localStorage.getItem('cil_mt_updated_at') || '0', 10);
+    if(remote.updatedAt && remote.updatedAt > localUpdatedAt){
+      adoptRemote(remote);
+    }
+    setSyncStatus('Synced just now');
+  }catch(e){
+    console.error(e);
+    setSyncStatus('Sync error — check token/Gist ID');
+  }
+}
+
+async function pushToGist(){
+  const {token, gistId} = getSyncConfig();
+  if(!token || !gistId) return;
+  const blob = buildSyncBlob();
+  try{
+    const res = await fetch('https://api.github.com/gists/' + gistId, {
+      method: 'PATCH',
+      headers: {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+      body: JSON.stringify({files: {[SYNC_FILENAME]: {content: JSON.stringify(blob)}}})
+    });
+    if(!res.ok) throw new Error('Push failed: ' + res.status);
+    setSyncStatus('Synced just now');
+  }catch(e){
+    console.error(e);
+    setSyncStatus('Sync error — check token/Gist ID');
+  }
+}
+
+async function createGist(token){
+  const blob = buildSyncBlob();
+  const res = await fetch('https://api.github.com/gists', {
+    method: 'POST',
+    headers: {'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      description: 'CIL MT Study Tracker sync data (private)',
+      public: false,
+      files: {[SYNC_FILENAME]: {content: JSON.stringify(blob)}}
+    })
+  });
+  if(!res.ok) throw new Error('Create failed: ' + res.status);
+  const data = await res.json();
+  return data.id;
+}
+
+document.getElementById('syncToggle').addEventListener('click', () => {
+  const body = document.getElementById('syncBody');
+  body.style.display = body.style.display === 'none' ? '' : 'none';
+});
+
+document.getElementById('saveSyncBtn').addEventListener('click', async () => {
+  const token = document.getElementById('tokenInput').value.trim();
+  let gistId = document.getElementById('gistIdInput').value.trim();
+  if(!token){ alert('Paste your GitHub token first — use the link above to create one.'); return; }
+  setSyncStatus('Connecting…');
+  try{
+    if(!gistId){
+      gistId = await createGist(token);
+      document.getElementById('gistIdInput').value = gistId;
+      document.getElementById('syncHint').textContent = 'Created! Copy this Gist ID and paste it into the Gist ID field on your other devices: ' + gistId;
+    }
+    saveSyncConfig(token, gistId);
+    await pullFromGist();
+    await pushToGist();
+    setSyncStatus('Synced just now');
+  }catch(e){
+    console.error(e);
+    setSyncStatus('Setup failed — check your token has "gist" scope');
+  }
+});
+
+document.getElementById('clearSyncBtn').addEventListener('click', () => {
+  if(!confirm('Disconnect sync? Your local data on this device stays, but it will stop syncing.')) return;
+  saveSyncConfig('', '');
+  document.getElementById('tokenInput').value = '';
+  document.getElementById('gistIdInput').value = '';
+  document.getElementById('syncHint').textContent = '';
+  setSyncStatus('Not set up');
+});
+
+async function initSync(){
+  const {token, gistId} = getSyncConfig();
+  const tokenEl = document.getElementById('tokenInput');
+  const gistEl = document.getElementById('gistIdInput');
+  if(tokenEl) tokenEl.value = token;
+  if(gistEl) gistEl.value = gistId;
+  if(token && gistId){
+    await pullFromGist();
+  }else{
+    setSyncStatus('Not set up');
+  }
+}
+
+initSync();
 
 init();
 </script>
