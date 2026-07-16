@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Study Tracker — CIL MT System 2026</title>
+<title>Excavation Log — CIL MT System 2026</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -476,6 +476,100 @@
   #notesBox::placeholder{ color:var(--ash-dim); }
   #notesBox:focus{ border-color:var(--ember); }
 
+  /* ---------- EXAM CALENDAR PANEL ---------- */
+  .calendar-panel{
+    max-width:900px;
+    margin:12px auto 0;
+    padding:0 24px;
+  }
+  .calendar-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:var(--radius);
+    padding:10px 14px;
+  }
+  .calendar-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    color:var(--limestone);
+  }
+  .calendar-header .chevron{ color:var(--ash); font-size:14px; transition:transform 0.25s ease; }
+  .calendar-header.open .chevron{ transform:rotate(90deg); }
+  .calendar-body{
+    border:1px solid var(--seam);
+    border-top:none;
+    border-radius:0 0 var(--radius) var(--radius);
+    padding:14px;
+  }
+  .calendar-note{
+    font-size:12px;
+    color:var(--ash);
+    line-height:1.6;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px dashed var(--seam);
+  }
+  .calendar-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .cal-row{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:var(--radius);
+    background:var(--anthracite-2);
+  }
+  .cal-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    color:var(--limestone);
+    width:150px;
+    flex-shrink:0;
+  }
+  .cal-detail{
+    font-size:12px;
+    color:var(--ash);
+    line-height:1.5;
+    flex:1;
+  }
+  .cal-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    padding:3px 7px;
+    border-radius:2px;
+    white-space:nowrap;
+    flex-shrink:0;
+    height:fit-content;
+  }
+  .cal-badge.upcoming{ background:rgba(107,143,163,0.15); color:var(--steel); }
+  .cal-badge.awaited{ background:rgba(232,147,74,0.15); color:var(--ember); }
+  .cal-badge.tentative{ background:rgba(168,158,143,0.15); color:var(--ash); }
+  .cal-badge.check{ background:rgba(193,122,74,0.15); color:var(--copper); }
+  .cal-badge.done{ background:rgba(122,155,110,0.15); color:var(--verdant); }
+  .cal-link{
+    color:var(--ash-dim);
+    text-decoration:none;
+    font-size:12px;
+    flex-shrink:0;
+    align-self:center;
+  }
+  .cal-link:hover{ color:var(--ember); }
+  @media (max-width:600px){
+    .cal-row{ flex-wrap:wrap; }
+    .cal-name{ width:100%; }
+  }
+
   /* ---------- START HERE PANEL ---------- */
   .start-here{
     max-width:900px;
@@ -565,6 +659,22 @@
   }
   #searchBox::placeholder{ color:var(--ash-dim); }
   #searchBox:focus{ border-color:var(--ember-dim); }
+  .exam-select{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    color:var(--limestone);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:10px 12px;
+    border-radius:var(--radius);
+    outline:none;
+    cursor:pointer;
+    transition:border-color 0.15s;
+    flex-shrink:0;
+  }
+  .exam-select:focus, .exam-select:hover{ border-color:var(--ember-dim); }
+  .exam-select option{ background:var(--anthracite); color:var(--limestone); }
   .flag-filter-btn{
     background:var(--anthracite);
     border:1px solid var(--seam);
@@ -762,6 +872,17 @@
   <textarea id="notesBox" placeholder="Jot down anything you want to remember at a glance — tricky formulas, weak topics, exam-day checklist…"></textarea>
 </div>
 
+<div class="calendar-panel">
+  <div class="calendar-header" id="calendarToggle">
+    <span class="calendar-title">🗓 Exam Calendar — Key Dates (all tracked exams)</span>
+    <span class="chevron" id="calendarChevron">&#9656;</span>
+  </div>
+  <div class="calendar-body" id="calendarBody" style="display:none;">
+    <p class="calendar-note">Compiled 17 Jul 2026 from public notifications — this list does <strong>not</strong> update live. Always confirm against the official site before relying on any date here.</p>
+    <div class="calendar-list" id="calendarList"></div>
+  </div>
+</div>
+
 <div class="gauge-wrap">
   <div class="gauge-label">
     <span>OVERALL DEPTH</span>
@@ -780,6 +901,21 @@
 </div>
 
 <div class="filter-bar">
+  <select id="examFilter" class="exam-select">
+    <option value="all">📚 All Exams</option>
+    <option value="cil">⛏ CIL MT (System)</option>
+    <option value="ibps">🏦 IBPS SO (IT Officer)</option>
+    <option value="sbi">🏛 SBI PO</option>
+    <option value="cgl">📋 SSC CGL</option>
+    <option value="chsl">📄 SSC CHSL</option>
+    <option value="gd">🛡 SSC GD Constable</option>
+    <option value="osssc">🌾 OSSSC RI/ARI/Amin/JA</option>
+    <option value="opsc">🏫 OPSC OAS</option>
+    <option value="odpolsi">👮 Odisha Police SI</option>
+    <option value="odpolconst">🚓 Odisha Police Constable</option>
+    <option value="oavpgtcs">💻 OAV PGT Computer Science</option>
+    <option value="rrbntpc">🚆 RRB NTPC</option>
+  </select>
   <input type="text" id="searchBox" placeholder="Search any topic across every section…">
   <button class="flag-filter-btn" id="flagFilterBtn">⚑ Flagged only</button>
 </div>
@@ -817,7 +953,7 @@
 <script>
 const DATA = [
   {
-    id:'reasoning', accent:'#e8934a', title:'Reasoning', sub:'Paper I — shared with GK, Quant & English',
+    id:'reasoning', examTags:['cil','ibps'], accent:'#e8934a', title:'Reasoning', sub:'Paper I — shared with GK, Quant & English',
     phases:[
       {t:'Phase 1 — Fast wins', items:[
         ['Alphabetical Series','Forward/backward letter position, opposite letters, letter-group patterns'],
@@ -849,10 +985,10 @@ const DATA = [
     ]
   },
   {
-    id:'quant', accent:'#c17a4a', title:'Quantitative Aptitude', sub:'Paper I — direct, formula-driven questions',
+    id:'quant', examTags:['cil','ibps'], accent:'#c17a4a', title:'Quantitative Aptitude', sub:'Paper I — direct, formula-driven questions',
     phases:[
       {t:'Phase 1 — Foundations', items:[
-        ['Number System','Divisibility rules, factors, remainders, unit digit'],
+        ['Number System','1. Number of digits · 2. Classification of numbers · 3. Computer number system · 4. Divisibility · 5. AP and GP · 6. Remainder theorem · 7. Unit digit · 8. Number of trailing zeroes · 9. Number of factors · 10. Power, surds and indices · 11. Fraction · 12. BODMAS · 13. Series · 14. Componendo and dividendo'],
         ['LCM & HCF','Prime factorization method, division method'],
         ['Decimal Fraction','Conversion, simplification, BODMAS'],
         ['Surds and Indices','Laws of indices, rationalization']
@@ -885,7 +1021,7 @@ const DATA = [
     ]
   },
   {
-    id:'english', accent:'#d9a15c', title:'English', sub:'Paper I — smallest weightage, direct grammar/vocab style',
+    id:'english', examTags:['cil','ibps'], accent:'#d9a15c', title:'English', sub:'Paper I — smallest weightage, direct grammar/vocab style',
     phases:[
       {t:'Phase 1 — Vocabulary', items:[
         ['Synonyms','Contextual word meaning, one-word-substitution overlap'],
@@ -908,7 +1044,7 @@ const DATA = [
     ]
   },
   {
-    id:'ga', accent:'#8a9b6e', title:'General Awareness', sub:'Paper I — split static vs. dynamic, not sequential',
+    id:'ga', examTags:['cil'], accent:'#8a9b6e', title:'General Awareness', sub:'Paper I — split static vs. dynamic, not sequential',
     phases:[
       {t:'Static — learn once, revise later', items:[
         ['Indian Polity & Constitution','Fundamental rights/duties, Parliament, judiciary structure, amendments'],
@@ -942,7 +1078,7 @@ const DATA = [
     ]
   },
   {
-    id:'paper2', accent:'#b5544a', title:'Paper II — System Discipline', sub:'GATE CS-style syllabus, moderate difficulty vs. actual GATE',
+    id:'paper2', examTags:['cil'], accent:'#b5544a', title:'Paper II — System Discipline', sub:'GATE CS-style syllabus, moderate difficulty vs. actual GATE',
     phases:[
       {t:'Phase 1 — Programming core', items:[
         ['Programming & Data Structures (C, arrays, stacks, queues, lists, trees, heaps, graphs)','Arrays, linked lists, stacks, queues, trees, BSTs, heaps, graphs, hashing basics'],
@@ -971,7 +1107,7 @@ const DATA = [
     ]
   },
   {
-    id:'ibpsso', accent:'#6b8fa3', title:'IBPS SO — IT Officer (Scale I)', sub:'Apply by 21 Jul 2026 &middot; Prelims: 29 Aug 2026 &middot; Mains: 1 Nov 2026 &middot; CRP SPL-XVI, 745 posts overall',
+    id:'ibpsso', examTags:['ibps'], accent:'#6b8fa3', title:'IBPS SO — IT Officer (Scale I)', sub:'Apply by 21 Jul 2026 &middot; Prelims: 29 Aug 2026 &middot; Mains: 1 Nov 2026 &middot; CRP SPL-XVI, 745 posts overall',
     phases:[
       {t:'Prelims — Reasoning (IBPS-specific, NOT in CIL Reasoning)', items:[
         ['Puzzles & Seating Arrangement (largest weightage in this section)','Box puzzles, floor puzzles, circular arrangement, scheduling puzzles'],
@@ -1009,7 +1145,362 @@ const DATA = [
     ]
   },
   {
-    id:'admitcard', accent:'#e8934a', title:'Once the Admit Card Drops', sub:'Switch modes: from learning to timed simulation', bedrock:true,
+    id:'sbipo', examTags:['sbi'], accent:'#d4a017', title:'SBI PO', sub:'Prelims (qualifying) → Mains 75% + Group Exercise & Interview 25% · 1,500 posts',
+    phases:[
+      {t:'Prelims — Reasoning Ability', items:[
+        ['Puzzles & Seating Arrangement','Circular, linear, square, floor-flat, box-based puzzles — highest weightage in this section'],
+        ['Syllogism','Two/three-statement syllogism, possibility cases'],
+        ['Inequality (Direct & Coded)','Direct inequality, coded inequality symbols'],
+        ['Coding-Decoding','Letter, number, and substitution coding'],
+        ['Blood Relations','Family tree diagrams, coded blood relations'],
+        ['Direction Sense & Distance','Distance & direction, shadow-based problems']
+      ]},
+      {t:'Prelims — Quantitative Aptitude', items:[
+        ['Simplification & Approximation','BODMAS-based simplification, approximation techniques'],
+        ['Data Interpretation','Bar, line, table, pie, caselet DI sets'],
+        ['Number Series','Missing/wrong number in series'],
+        ['Arithmetic (Profit-Loss, SI-CI, Time-Work, Averages, Ratio)','Core arithmetic word-problem topics, application-based rather than formula-based']
+      ]},
+      {t:'Prelims — English Language', items:[
+        ['Reading Comprehension','Economy/banking-themed passages, inference-based questions'],
+        ['Cloze Test','Contextual fill-ups, grammar-based blanks'],
+        ['Error Detection','Contextual grammar errors, shifting from traditional rule-based to usage-based'],
+        ['Sentence Improvement & Para Jumbles','Sentence rearrangement, paragraph connectors']
+      ]},
+      {t:'Mains — Reasoning & Computer Aptitude', items:[
+        ['Critical Reasoning & Decision Making','Analytical and evaluative reasoning, more advanced than Prelims'],
+        ['Input-Output','Step-by-step processing logic'],
+        ['Advanced Puzzles & Seating Arrangement','Multi-variable, higher-difficulty puzzle sets'],
+        ['Computer Aptitude','Basic hardware/software, internet, security, MS Office basics']
+      ]},
+      {t:'Mains — Data Analysis & Interpretation', items:[
+        ['Advanced DI Sets','Bar/line/table/caselet/pie and mixed DI, the highest-weightage Mains topic'],
+        ['Data Sufficiency','Judging if given data is sufficient to answer'],
+        ['Probability & Permutation-Combination (applied)','Used within DI-style word problems']
+      ]},
+      {t:'Mains — General/Economy/Banking Awareness', items:[
+        ['Banking Terms & RBI Policies','Monetary policy, repo rate, banking terminology'],
+        ['Current Affairs (Banking/Economy focus)','Recent financial and banking news'],
+        ['Static GK','Currencies, capitals, headquarters, appointments'],
+        ['Government Financial Schemes','Budget-linked and finance-related flagship schemes']
+      ]},
+      {t:'Mains — Advanced English & Descriptive Test', items:[
+        ['Advanced RC & Vocabulary','Banking/economy-themed comprehension, contextual vocabulary'],
+        ['Descriptive — Essay Writing (~250 words)','Current-topic essay, e.g. digital payments, social media'],
+        ['Descriptive — Letter Writing','Formal (bank manager) and informal letter formats']
+      ]},
+      {t:'Final Stage', items:[
+        ['Psychometric Test','Personality assessment shared with interview panel'],
+        ['Group Exercise','Group discussion/activity assessing teamwork'],
+        ['Personal Interview','Banking knowledge, personality, managerial fit']
+      ]}
+    ]
+  },
+  {
+    id:'ssccgl', examTags:['cgl'], accent:'#5a8c6e', title:'SSC CGL', sub:'Tier 1 (qualifying, sectional timing 15min/section) → Tier 2 (merit-deciding) · 12,256 posts',
+    phases:[
+      {t:'Tier 1 — Reasoning', items:[
+        ['Analogy & Classification','Semantic, symbolic, number analogies; odd-one-out'],
+        ['Series & Coding-Decoding','Number/alphabetical series, coding rules'],
+        ['Syllogism & Venn Diagrams','Statement-based logic, diagrammatic representation'],
+        ['Blood Relations & Direction Sense','Family relations, distance & direction'],
+        ['Seating Arrangement','Linear, circular arrangement puzzles'],
+        ['Non-Verbal (Mirror/Paper Folding/Embedded Figures)','Visual reasoning — paper folding, mirror images, embedded figures']
+      ]},
+      {t:'Tier 1 — Quantitative Aptitude', items:[
+        ['Number System & Simplification','Whole numbers, decimals, fractions, BODMAS'],
+        ['Arithmetic (Percentage/Ratio/Profit-Loss/SI-CI/Time-Work-Distance)','Core word-problem arithmetic'],
+        ['Algebra','Basic algebraic identities, linear equations'],
+        ['Geometry & Mensuration','Triangles, circles, 2D/3D shapes — area, perimeter, volume'],
+        ['Trigonometry','Heights & distances, standard identities'],
+        ['Data Interpretation','Bar/line/table-based data sets']
+      ]},
+      {t:'Tier 1 — English Comprehension', items:[
+        ['Grammar (Tenses/Voice/Narration/Articles/Prepositions)','Core grammar rules across parts of speech'],
+        ['Vocabulary (Synonyms/Antonyms/One-Word Substitution/Idioms)','Word-meaning and phrase-based vocabulary'],
+        ['Error Detection & Sentence Improvement','Spotting and correcting grammatical errors'],
+        ['Cloze Passage & Reading Comprehension','Contextual fill-ups and passage-based questions']
+      ]},
+      {t:'Tier 1 — General Awareness', items:[
+        ['Static GK (History/Polity/Geography)','India and neighbouring countries — history, culture, geography'],
+        ['Economy & Scientific Research','Economic scene, general science and research'],
+        ['Current Affairs','Highest-scoring GA sub-topic — 5–7 questions typically']
+      ]},
+      {t:'Tier 2 Paper I — Mathematical Abilities (all posts)', items:[
+        ['Advanced Arithmetic & Algebra','Deeper numerical and algebraic problems than Tier 1'],
+        ['Advanced Geometry & Mensuration','Circle chords/tangents, complex 3D mensuration'],
+        ['Trigonometry & Heights-Distance','Applied trigonometric problems'],
+        ['Statistics & Probability','Now compulsory for all posts in Tier 2 Mathematical Abilities']
+      ]},
+      {t:'Tier 2 Paper I — Reasoning, English, GA, Computer (all posts)', items:[
+        ['Advanced Reasoning (Verbal + Non-Verbal)','Higher-difficulty version of Tier 1 reasoning topics'],
+        ['Advanced English & Comprehension','Deeper grammar, vocabulary, and RC'],
+        ['Advanced General Awareness','Broader current affairs and static GK coverage'],
+        ['Computer Knowledge','Basic computer proficiency module']
+      ]},
+      {t:'Tier 2 — Post-specific papers (if applicable)', items:[
+        ['Paper II — Statistics (JSO/Statistical Investigator posts only)','Full statistics paper — sampling theory, statistical inference'],
+        ['Paper III — Finance & Economics (AAO posts only)','Finance & Accounts, Economics & Governance'],
+        ['Data Entry Speed Test','Qualifying typing skill test, not counted in merit']
+      ]}
+    ]
+  },
+  {
+    id:'sscchsl', examTags:['chsl'], accent:'#8a6fa0', title:'SSC CHSL', sub:'Tier 1 (qualifying) → Tier 2 (merit-deciding, incl. skill test) · 10+2 level posts',
+    phases:[
+      {t:'Tier 1 — Reasoning', items:[
+        ['Analogy, Classification & Series','Pattern-based reasoning fundamentals'],
+        ['Coding-Decoding & Blood Relations','Letter/number coding, family relation puzzles'],
+        ['Non-Verbal (Mirror Images/Paper Folding/Pattern Recognition)','Visual and spatial reasoning']
+      ]},
+      {t:'Tier 1 — Quantitative Aptitude', items:[
+        ['Number System & Simplification','Whole numbers, decimals, fractions, LCM/HCF'],
+        ['Arithmetic (Percentage/Ratio/Profit-Loss/SI-CI/Time-Work-Distance)','Core arithmetic word problems'],
+        ['Mensuration & Algebra basics','Basic shapes, algebraic identities, elementary surds']
+      ]},
+      {t:'Tier 1 — English Language', items:[
+        ['Grammar (Tenses/Voice/Narration/Articles)','Core grammar rules'],
+        ['Vocabulary (Synonyms/Antonyms/One-Word Substitution/Idioms)','Word and phrase meaning'],
+        ['Error Detection & Fill in the Blanks','Spotting errors, contextual blanks']
+      ]},
+      {t:'Tier 1 — General Awareness', items:[
+        ['Static GK & Current Affairs','History, geography, polity, science + recent events']
+      ]},
+      {t:'Tier 2 — Advanced subjects + Skill Test', items:[
+        ['Mathematical Abilities (advanced)','Class 10-level maths, deeper than Tier 1'],
+        ['Reasoning & General Intelligence (advanced)','Deeper verbal + non-verbal reasoning'],
+        ['English Language & Comprehension (advanced)','Advanced grammar and passage-based questions'],
+        ['General Awareness (advanced)','Broader coverage than Tier 1'],
+        ['Computer Knowledge','Basic computer proficiency module'],
+        ['Skill Test / Typing Test','English 35 wpm or Hindi 30 wpm — qualifying, post-specific']
+      ]}
+    ]
+  },
+  {
+    id:'sscgd', examTags:['gd'], accent:'#6f7d4a', title:'SSC GD Constable', sub:'Single CBT (80Q/160 marks/60min, Class 10 level) → PET/PST → Medical → DV',
+    phases:[
+      {t:'CBT — General Intelligence & Reasoning', items:[
+        ['Analogies & Classification','Pattern and odd-one-out based reasoning'],
+        ['Coding-Decoding & Series Completion','Letter/number coding, series patterns'],
+        ['Blood Relations & Direction Sense','Family relations, distance & direction'],
+        ['Alphabet & Number Ranking','Alphabet position, ranking/ordering problems'],
+        ['Venn Diagrams & Non-Verbal Reasoning','Diagrammatic and visual reasoning'],
+        ['Syllogism & Statement Conclusion/Assumption','Statement-based logical inference']
+      ]},
+      {t:'CBT — General Knowledge & Awareness', items:[
+        ['Current Affairs','Last 6 months national & international events'],
+        ['India & Neighbouring Countries','Geopolitics and regional awareness'],
+        ['Indian History & Culture','Ancient to modern India, cultural heritage'],
+        ['Geography & Economic Scene','Physical/political geography, economic overview'],
+        ['General Polity & Scientific Research','Constitution basics, general science awareness']
+      ]},
+      {t:'CBT — Elementary Mathematics', items:[
+        ['Number System & Fundamental Operations','Whole numbers, decimals, fractions'],
+        ['Percentage, Ratio & Profit-Loss','Core arithmetic word problems'],
+        ['Mensuration','Basic 2D/3D shape area, perimeter, volume'],
+        ['Time-Work-Distance & SI-CI','Rate-based arithmetic problems']
+      ]},
+      {t:'CBT — English/Hindi', items:[
+        ['Grammar & Vocabulary','Basic grammar rules and word meanings'],
+        ['Comprehension & Sentence Correction','Passage-based and sentence-level questions']
+      ]},
+      {t:'Post-CBT stages', items:[
+        ['PET/PST (Physical Efficiency/Standard Test)','Height, chest, race — category and gender-specific standards'],
+        ['Medical Examination','Fitness and medical standards check'],
+        ['Document Verification','Certificate and eligibility verification']
+      ]}
+    ]
+  },
+  {
+    id:'osssc', examTags:['osssc'], accent:'#c98a3e', title:'OSSSC RI / ARI / Amin / Junior Assistant', sub:'Same Combined Recruitment Exam (CRE) for all these posts · Prelims (100Q/90min/0.25 neg.) → Mains (post-specific) → Skill Test',
+    phases:[
+      {t:'Prelims — Mathematics', items:[
+        ['Number System & Simplification','Whole numbers, basic operations'],
+        ['Percentage, Ratio & Average','Core arithmetic fundamentals'],
+        ['Profit-Loss, SI-CI & Mixture-Allegation','Applied arithmetic word problems'],
+        ['Mensuration & Square-Roots','2D/3D shapes, square and square roots'],
+        ['Trigonometry & Algebra','Basic trigonometric identities, algebraic expressions'],
+        ['Time-Work, Speed-Distance & Boat-Stream','Rate-based arithmetic problems'],
+        ['Statistics & Probability','Mean/median/mode, basic probability'],
+        ['Age Problems','Ratio and linear-equation based age puzzles']
+      ]},
+      {t:'Prelims — General Knowledge', items:[
+        ['Current Affairs','National and Odisha-specific recent events'],
+        ['Science & Technology','General scientific awareness'],
+        ['Polity','Indian Constitution and governance basics'],
+        ['Static GK & Indian History','Broad national history and general knowledge'],
+        ['Odisha History & Geography','State-specific history, geography, culture — high priority for this exam']
+      ]},
+      {t:'Prelims — English', items:[
+        ['Error Correction & Sentence Structure','Grammar-based error spotting'],
+        ['Synonyms/Antonyms & Spelling','Vocabulary and spelling accuracy'],
+        ['Fill in the Blanks & Passage Completion','Contextual grammar and comprehension'],
+        ['Spotting Errors & Sentence Improvement','Sentence-level correction']
+      ]},
+      {t:'Prelims — Odia Language', items:[
+        ['Odia Grammar & Error Correction','State-language grammar fundamentals'],
+        ['Odia Sentence Structure','Sentence formation and correction in Odia']
+      ]},
+      {t:'Prelims — Computer Knowledge', items:[
+        ['Windows OS Basics','Create/rename/copy/cut/paste/delete file operations'],
+        ['MS Word','Formatting text and paragraphs, page setup'],
+        ['MS PowerPoint','Creating and formatting slides'],
+        ['MS Excel','Basic spreadsheet operations']
+      ]},
+      {t:'Mains & Skill Test', items:[
+        ['Mains — Post-specific domain knowledge','Revenue and land-records subject matter, post-specific'],
+        ['Practical Skill Test','Basic computer proficiency check for day-to-day office work']
+      ]}
+    ]
+  },
+  {
+    id:'opscoas', examTags:['opsc'], accent:'#4a6f8c', title:'OPSC OAS (Odisha Civil Services)', sub:'Prelims (screening) → Mains (7 merit papers) → Personality Test · Group A/B posts incl. OAS, Police, Finance',
+    phases:[
+      {t:'Prelims — Paper I (General Studies)', items:[
+        ['Current Affairs & History','National/international current events, Indian and Odisha history'],
+        ['Geography & Environment','Indian and Odisha geography, ecology and environmental science'],
+        ['Polity, Economy & Governance','Indian Constitution, economic and social development, governance'],
+        ['General Science','Science and technology applications, general scientific awareness']
+      ]},
+      {t:'Prelims — Paper II (CSAT, qualifying)', items:[
+        ['Comprehension & Interpersonal Skills','Reading comprehension, communication skills'],
+        ['Logical Reasoning & Analytical Ability','Analytical reasoning, decision-making, problem-solving'],
+        ['Data Interpretation','Basic numeracy and data-based reasoning']
+      ]},
+      {t:'Mains — Compulsory Papers', items:[
+        ['Essay','Descriptive essay writing on contemporary themes'],
+        ['General Studies I–IV','Odisha-specific history/geography/culture, national/international affairs, governance, ethics'],
+        ['Odia & English Language (qualifying, min. 25%)','Language proficiency papers — must clear but not counted in merit']
+      ]},
+      {t:'Mains — Optional Subject (choose one, 2 papers)', items:[
+        ['Optional Subject Papers I & II','Choose from History, Geography, Public Administration, Political Science, Sociology, and other listed subjects — counted in merit']
+      ]},
+      {t:'Final Stage', items:[
+        ['Personality Test / Interview','250 marks — assesses ethical integrity and suitability for civil services']
+      ]}
+    ]
+  },
+  {
+    id:'odpolsi', examTags:['odpolsi'], accent:'#8c4a4a', title:'Odisha Police SI', sub:'Written Exam (Paper I + II) → Physical Efficiency Test → Document Verification',
+    phases:[
+      {t:'Paper I — General Studies', items:[
+        ['General Awareness & Current Affairs','National, international, and Odisha-specific current events'],
+        ['Mathematics','Basic arithmetic and numerical ability'],
+        ['Reasoning','Verbal and non-verbal reasoning basics']
+      ]},
+      {t:'Paper II — Language', items:[
+        ['General English','Grammar, vocabulary, comprehension'],
+        ['Odia Language','Odia grammar and comprehension']
+      ]},
+      {t:'Physical Stage', items:[
+        ['Physical Efficiency Test (PET)','Running and physical standards specific to the SI role'],
+        ['Document Verification','Certificate and eligibility check']
+      ]}
+    ]
+  },
+  {
+    id:'odpolconst', examTags:['odpolconst'], accent:'#a35a5a', title:'Odisha Police Constable', sub:'Single OMR exam (100Q/100 marks/2hrs) → PMT/PET → Medical → Document Verification',
+    phases:[
+      {t:'Odia Language', items:[
+        ['Reading Comprehension & Translation','Passage-based questions, translation exercises'],
+        ['Idioms, Vocabulary & Correct Usage','Phrase meaning and correct word usage in Odia']
+      ]},
+      {t:'English Language', items:[
+        ['Synonyms, Antonyms & Errors','Vocabulary and grammar-error questions'],
+        ['Cloze Test & Reading Comprehension','Contextual fill-ups, passage-based questions'],
+        ['Sentence Rearrangement & Completion','Paragraph and sentence-level reordering']
+      ]},
+      {t:'Arithmetic', items:[
+        ['Decimal Fraction, SI-CI & Partnership','Core arithmetic word problems'],
+        ['Pipes & Cisterns, Ages, Time & Distance','Rate-based arithmetic'],
+        ['Simplification, Number Series & Probability','Speed-focused calculation topics']
+      ]},
+      {t:'General Knowledge & Situational Awareness', items:[
+        ['Civics, Geography & Tourism','Odisha and India-focused general knowledge'],
+        ['Situational Awareness','Judgment in policing and security-related scenarios']
+      ]},
+      {t:'Logical Reasoning', items:[
+        ['Syllogism & Mirror Images','Statement logic, visual reasoning'],
+        ['Series, Coding-Decoding & Classification','Pattern-based reasoning fundamentals']
+      ]},
+      {t:'Basic Computer Knowledge', items:[
+        ['Fundamentals of Computers','Basic hardware/software/internet awareness']
+      ]},
+      {t:'Post-CBT Stages', items:[
+        ['Physical Measurement Test (PMT) & PET','Height/chest measurement, physical efficiency run'],
+        ['Medical Examination & Document Verification','Final fitness and eligibility check']
+      ]}
+    ]
+  },
+  {
+    id:'oavpgtcs', examTags:['oavpgtcs'], accent:'#4a7a6f', title:'OAV PGT Computer Science', sub:'CBT: Part I (English+Odia, qualifying) → Part II (GK) → Part III (Subject+Pedagogy) → Interview',
+    phases:[
+      {t:'Part I — Language (qualifying, min. 5 marks each)', items:[
+        ['General English','Basic grammar and comprehension'],
+        ['Odia Language','Basic Odia grammar and comprehension']
+      ]},
+      {t:'Part II — General Knowledge & Current Affairs', items:[
+        ['General Knowledge','Static GK across history, polity, geography, science'],
+        ['Current Affairs','Recent national and Odisha-specific events']
+      ]},
+      {t:'Part III — Computer Science Subject Content', items:[
+        ['Programming Fundamentals (Python/C++)','Control structures, functions, OOP concepts'],
+        ['Data Structures','Arrays, stacks, queues, linked lists, trees, sorting/searching'],
+        ['Database Management & SQL','ER model, relational algebra, SQL queries, normalization'],
+        ['Computer Networks','OSI/TCP-IP basics, network devices, protocols'],
+        ['Boolean Algebra & Digital Logic','Logic gates, Boolean expressions, truth tables'],
+        ['Web Technologies','HTML, CSS basics, client-server concepts'],
+        ['Society, Law & Ethics','Cyber safety, IPR, e-waste, digital footprint — senior-secondary CS curriculum topic']
+      ]},
+      {t:'Part III — Teaching Methodology', items:[
+        ['Curriculum & Planning','Curriculum principles, year/unit/lesson planning'],
+        ['Instructional Material & ICT','Textbooks, AV aids, labs, ICT in teaching'],
+        ['Evaluation Techniques','Types of tests, continuous & comprehensive evaluation'],
+        ['Communication in the Classroom','Communication theory and classroom interaction']
+      ]},
+      {t:'Final Stage', items:[
+        ['Interview','Final personal interview after the written exam']
+      ]}
+    ]
+  },
+  {
+    id:'rrbntpc', examTags:['rrbntpc'], accent:'#2f7a94', title:'RRB NTPC (Graduate & Undergraduate)', sub:'CBT 1 (screening) → CBT 2 (merit) → CBAT/Typing Skill Test (post-specific) → Document Verification · ~8,860 posts',
+    phases:[
+      {t:'Mathematics — Foundations', items:[
+        ['Number System','Decimals, fractions, LCM, HCF, rational numbers'],
+        ['Core Arithmetic','Ratio & proportion, percentage, profit & loss, simple & compound interest'],
+        ['Time-based Topics','Time & work, time & distance']
+      ]},
+      {t:'Mathematics — Advanced', items:[
+        ['Elementary Algebra','Basic algebraic expressions and identities'],
+        ['Geometry & Trigonometry','Basic geometry, trigonometric ratios'],
+        ['Mensuration','2D/3D shapes — area, perimeter, volume'],
+        ['Elementary Statistics','Mean, median, mode, standard deviation']
+      ]},
+      {t:'Reasoning — Verbal', items:[
+        ['Analogies & Series','Number and alphabetical series completion'],
+        ['Coding-Decoding & Syllogism','Letter/number coding, statement-based logic'],
+        ['Jumbling & Venn Diagrams','Sentence/word jumbling, diagrammatic logic']
+      ]},
+      {t:'Reasoning — Analytical', items:[
+        ['Mathematical Operations & Similarities','Symbol-based operations, similarities and differences'],
+        ['Blood Relations & Analytical Reasoning','Family relation puzzles, analytical problem-solving'],
+        ['Puzzle & Data Sufficiency','Logic puzzles, statement sufficiency judgment']
+      ]},
+      {t:'General Awareness', items:[
+        ['Current Affairs','Highest-scoring section if prepared consistently — daily national/international news'],
+        ['History, Geography & Economics','Indian history, geography, economic awareness'],
+        ['General Science','Basic scientific concepts and applications']
+      ]},
+      {t:'Post-CBT 2 Stage (post-specific)', items:[
+        ['CBAT (Station Master / Traffic Assistant)','Computer-Based Aptitude Test — psychometric/aptitude evaluation, qualifying'],
+        ['Typing Skill Test (Typist posts)','30 WPM English or 25 WPM Hindi — qualifying, not counted in merit'],
+        ['Document Verification','Final eligibility and certificate check']
+      ]}
+    ]
+  },
+  {
+    id:'admitcard', examTags:['cil'], accent:'#e8934a', title:'Once the Admit Card Drops', sub:'Switch modes: from learning to timed simulation', bedrock:true,
     phases:[
       {t:'Final-phase checklist', items:[
         ['Download & print admit card immediately',''],
@@ -1040,6 +1531,7 @@ let flagged = {};
 let studyDates = [];
 let searchTerm = '';
 let flagOnlyMode = false;
+let examFilterValue = 'all';
 const strataEl = document.getElementById('strata');
 
 function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40); }
@@ -1104,7 +1596,9 @@ function render(){
         const isFocus = FOCUS_ITEMS.includes(name);
         const isFlagged = !!flagged[id];
         const cwUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('careerwill ' + name);
+        const notesUrl = 'https://www.google.com/search?q=' + encodeURIComponent(name + ' notes (site:testbook.com OR site:adda247.com OR site:careerpower.in OR site:practicemock.com OR site:byjus.com)');
         const cwLink = sec.bedrock ? '' : `<a class="cw-link" href="${cwUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ CareerWill</a>`;
+        const notesLink = sec.bedrock ? '' : `<a class="cw-link" href="${notesUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">🔎 More Notes</a>`;
         const flagBtn = sec.bedrock ? '' : `<button class="flag-btn${isFlagged ? ' flagged-on' : ''}" onclick="event.stopPropagation(); toggleFlag('${id}')" title="Flag for revision">⚑</button>`;
 
         const li = document.createElement('li');
@@ -1114,7 +1608,7 @@ function render(){
           <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="${sec.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
           <span class="topic-text">
             <span class="topic-name">${name}</span>
-            ${sub || cwLink ? `<span class="topic-sub">${sub}${sub && cwLink ? ' &middot; ' : ''}${cwLink}</span>` : ''}
+            ${sub || cwLink ? `<span class="topic-sub">${sub}${sub && cwLink ? ' &middot; ' : ''}${cwLink}${cwLink && notesLink ? ' &middot; ' : ''}${notesLink}</span>` : ''}
           </span>
           ${isFocus ? '<span class="focus-badge">START</span>' : ''}
           ${flagBtn}
@@ -1233,6 +1727,13 @@ function trackOpenState(){
 function applyFilter(){
   const term = searchTerm.trim().toLowerCase();
   document.querySelectorAll('.stratum').forEach(stratumEl => {
+    const secIndex = parseInt(stratumEl.dataset.index, 10);
+    const sec = DATA[secIndex];
+    const examMatches = examFilterValue === 'all' || (sec && sec.examTags && sec.examTags.includes(examFilterValue));
+    if(!examMatches){
+      stratumEl.style.display = 'none';
+      return;
+    }
     let stratumHasMatch = false;
     stratumEl.querySelectorAll('.phase').forEach(phaseEl => {
       let phaseHasMatch = false;
@@ -1389,13 +1890,14 @@ function pickRandomTopic(){
   const candidates = [];
   DATA.forEach(sec => {
     if(sec.bedrock) return;
+    if(examFilterValue !== 'all' && !(sec.examTags && sec.examTags.includes(examFilterValue))) return;
     sec.phases.forEach((ph, pi) => ph.items.forEach((it, ii) => {
       const id = sec.id + '__' + pi + '__' + slug(it[0]) + ii;
       if(!progress[id]) candidates.push(id);
     }));
   });
   if(candidates.length === 0){
-    alert('Everything is checked off! Time for full mocks and PYQs.');
+    alert('Everything in this view is checked off! Try "All Exams" or time for full mocks and PYQs.');
     return;
   }
   const focusRemaining = candidates.filter(id => {
@@ -1421,6 +1923,43 @@ function pickRandomTopic(){
     setTimeout(() => { li.style.background = ''; }, 1200);
   }
 }
+
+const CALENDAR = [
+  {name:'CIL MT (System)', badge:'awaited', detail:'Admit card not yet announced — applications closed 21 Jun 2026', link:'https://www.coalindia.in'},
+  {name:'IBPS SO IT Officer', badge:'upcoming', detail:'Apply by 21 Jul 2026 · Prelims 29 Aug 2026 · Mains 1 Nov 2026', link:'https://www.ibps.in'},
+  {name:'SBI PO', badge:'awaited', detail:'Notification out for 1,500 posts (18 Jun 2026) — Prelims date awaited', link:'https://sbi.co.in/web/careers'},
+  {name:'SSC CGL', badge:'tentative', detail:'Tier 1 tentatively Aug–Sep 2026 · Tier 2 tentatively Dec 2026', link:'https://ssc.gov.in'},
+  {name:'SSC CHSL', badge:'check', detail:"Check ssc.gov.in for this cycle's current tier dates", link:'https://ssc.gov.in'},
+  {name:'SSC GD Constable', badge:'check', detail:'2026 cycle in progress — confirm your regional exam/result status', link:'https://ssc.gov.in'},
+  {name:'OSSSC RI/ARI/Amin/JA', badge:'check', detail:'CRE recruitment cycle ongoing for 2026', link:'https://osssc.gov.in'},
+  {name:'OPSC OAS', badge:'awaited', detail:'Prelims held 7 Jun 2026 — Mains date awaited', link:'https://opsc.gov.in'},
+  {name:'Odisha Police SI', badge:'check', detail:'Recruitment notification active — confirm exam date on official site', link:'https://odishapolice.gov.in'},
+  {name:'Odisha Police Constable', badge:'awaited', detail:'Exam date yet to be notified', link:'https://odishapolice.gov.in'},
+  {name:'OAV PGT Computer Science', badge:'check', detail:'101 PGT vacancies announced 2026 — check for CBT date', link:'https://oav.edu.in'},
+  {name:'RRB NTPC', badge:'done', detail:'Graduate CBT 2 held 10 Jul 2026 — result/CBT2 timing may vary by level & region', link:'https://rrb.indianrailways.gov.in'}
+];
+
+function renderCalendar(){
+  const list = document.getElementById('calendarList');
+  if(!list) return;
+  const badgeLabels = {upcoming:'Upcoming', awaited:'Awaited', tentative:'Tentative', check:'Check Site', done:'Held'};
+  list.innerHTML = CALENDAR.map(row => `
+    <div class="cal-row">
+      <span class="cal-name">${row.name}</span>
+      <span class="cal-detail">${row.detail}</span>
+      <span class="cal-badge ${row.badge}">${badgeLabels[row.badge] || row.badge}</span>
+      <a class="cal-link" href="${row.link}" target="_blank" rel="noopener" title="Official site">↗</a>
+    </div>
+  `).join('');
+}
+
+document.getElementById('calendarToggle').addEventListener('click', () => {
+  const body = document.getElementById('calendarBody');
+  const header = document.getElementById('calendarToggle');
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : '';
+  header.classList.toggle('open', !isOpen);
+});
 
 function loadNotes(){
   try{
@@ -1462,9 +2001,18 @@ function init(){
   loadStudyDates();
   loadNotes();
   initNotesAutosave();
+  try{
+    const savedExam = localStorage.getItem('cil_mt_exam_filter');
+    if(savedExam){
+      examFilterValue = savedExam;
+      const sel = document.getElementById('examFilter');
+      if(sel) sel.value = savedExam;
+    }
+  }catch(e){}
   render();
   renderCountdowns();
   renderStreak();
+  renderCalendar();
   // open the first section by default
   const first = strataEl.querySelector('.stratum');
   if(first){ first.classList.add('open'); openStrataIds.add(0); }
@@ -1478,6 +2026,12 @@ document.getElementById('searchBox').addEventListener('input', (e) => {
 document.getElementById('flagFilterBtn').addEventListener('click', () => {
   flagOnlyMode = !flagOnlyMode;
   document.getElementById('flagFilterBtn').classList.toggle('active', flagOnlyMode);
+  applyFilter();
+});
+
+document.getElementById('examFilter').addEventListener('change', (e) => {
+  examFilterValue = e.target.value;
+  try{ localStorage.setItem('cil_mt_exam_filter', examFilterValue); }catch(err){}
   applyFilter();
 });
 
