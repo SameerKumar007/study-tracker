@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Excavation Log — CIL MT System 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coal:#141110;
+    --anthracite:#221d1a;
+    --anthracite-2:#2a231f;
+    --seam:#3c332b;
+    --seam-light:#4d423734;
+    --ember:#e8934a;
+    --ember-dim:#a56638;
+    --copper:#c17a4a;
+    --limestone:#ede6d6;
+    --ash:#a89e8f;
+    --ash-dim:#756a5c;
+    --verdant:#7a9b6e;
+    --verdant-dim:#3f4f3a;
+    --danger:#b5544a;
+    --steel:#6b8fa3;
+    --radius:3px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(180deg, transparent 0 38px, rgba(255,255,255,0.012) 38px 39px),
+      linear-gradient(180deg, #171310 0%, #14110f 40%, #100d0b 100%);
+    color:var(--limestone);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding:0 0 80px 0;
+  }
+  ::selection{ background:var(--ember-dim); color:var(--limestone); }
+
+  /* ---------- HEADER ---------- */
+  .header{
+    padding:48px 24px 32px;
+    max-width:900px;
+    margin:0 auto;
+    border-bottom:1px solid var(--seam);
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--ember);
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px, 5vw, 42px);
+    letter-spacing:-0.01em;
+    color:var(--limestone);
+    line-height:1.1;
+  }
+  .subhead{
+    color:var(--ash);
+    font-size:14px;
+    margin-top:10px;
+    max-width:520px;
+    line-height:1.5;
+  }
+
+  /* ---------- OVERALL DEPTH GAUGE ---------- */
+  .gauge-wrap{
+    max-width:900px;
+    margin:28px auto 0;
+    padding:0 24px;
+  }
+  .gauge-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ash);
+    margin-bottom:8px;
+  }
+  .gauge-label .depth-value{
+    color:var(--ember);
+    font-size:20px;
+    font-weight:600;
+    font-family:'Space Grotesk', sans-serif;
+  }
+  .gauge-track{
+    height:10px;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:var(--radius);
+    overflow:hidden;
+    position:relative;
+  }
+  .gauge-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--ember-dim), var(--ember));
+    width:0%;
+    transition:width 0.5s ease;
+  }
+
+  /* ---------- SECTION (STRATUM) ---------- */
+  .strata{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  .stratum{
+    border-bottom:1px solid var(--seam);
+    padding:28px 0;
+  }
+  .stratum:last-child{ border-bottom:none; }
+
+  .stratum-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    gap:16px;
+  }
+  .stratum-head:hover .stratum-title{ color:var(--ember); }
+  .stratum-title-block{ display:flex; align-items:baseline; gap:12px; }
+  .stratum-index{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--accent, var(--ember));
+    opacity:0.7;
+  }
+  .stratum-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:20px;
+    color:var(--limestone);
+    transition:color 0.2s;
+  }
+  .stratum-meta{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-shrink:0;
+  }
+  .stratum-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ash);
+    white-space:nowrap;
+  }
+  .mini-track{
+    width:80px;
+    height:6px;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .mini-fill{
+    height:100%;
+    background:var(--accent, var(--ember));
+    width:0%;
+    transition:width 0.4s ease;
+  }
+  .chevron{
+    color:var(--ash);
+    font-size:14px;
+    transition:transform 0.25s ease;
+    width:14px;
+  }
+  .stratum.open .chevron{ transform:rotate(90deg); }
+
+  .stratum-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.35s ease;
+  }
+  .stratum.open .stratum-body{ max-height:4000px; }
+
+  .stratum-sub{
+    color:var(--ash);
+    font-size:13px;
+    margin-top:6px;
+    line-height:1.5;
+    max-width:600px;
+  }
+
+  .phase{
+    margin-top:22px;
+    padding-left:2px;
+  }
+  .phase-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent, var(--ember));
+    opacity:0.85;
+    margin-bottom:10px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .phase-title::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--seam);
+  }
+
+  .topic-list{ list-style:none; }
+  .topic{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:8px 10px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:background 0.15s;
+  }
+  .topic:hover{ background:var(--anthracite); }
+
+  .check{
+    width:17px;
+    height:17px;
+    border:1.5px solid var(--ash-dim);
+    border-radius:3px;
+    flex-shrink:0;
+    margin-top:2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:all 0.15s;
+  }
+  .topic.done .check{
+    background:var(--verdant);
+    border-color:var(--verdant);
+  }
+  .check svg{ width:11px; height:11px; opacity:0; transition:opacity 0.1s; }
+  .topic.done .check svg{ opacity:1; }
+
+  .topic-text{
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    flex:1;
+    min-width:0;
+  }
+  .topic-name{
+    font-size:14.5px;
+    color:var(--limestone);
+    line-height:1.4;
+  }
+  .topic.done .topic-name{
+    color:var(--ash-dim);
+    text-decoration:line-through;
+    text-decoration-color:var(--ash-dim);
+  }
+  .topic-sub{
+    font-size:11.5px;
+    color:var(--ash-dim);
+    line-height:1.4;
+  }
+  .topic.done .topic-sub{ opacity:0.55; }
+  .cw-link{
+    color:var(--accent, var(--ember));
+    text-decoration:none;
+    border-bottom:1px dotted currentColor;
+    opacity:0.85;
+    white-space:nowrap;
+  }
+  .cw-link:hover{ opacity:1; }
+
+  .flag-btn{
+    background:none;
+    border:none;
+    color:var(--ash-dim);
+    cursor:pointer;
+    font-size:14px;
+    padding:2px 4px;
+    flex-shrink:0;
+    line-height:1;
+    transition:color 0.15s;
+  }
+  .flag-btn:hover{ color:var(--ember); }
+  .flag-btn.flagged-on{ color:var(--ember); }
+
+  .topic.focus{
+    border-left:2px solid var(--ember);
+    background:rgba(232,147,74,0.06);
+    padding-left:8px;
+  }
+  .focus-badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:0.05em;
+    color:var(--coal);
+    background:var(--ember);
+    padding:2px 6px;
+    border-radius:2px;
+    flex-shrink:0;
+    margin-top:2px;
+    white-space:nowrap;
+  }
+
+  .deadline-alert{
+    max-width:900px;
+    margin:20px auto 0;
+    padding:0 24px;
+  }
+  .deadline-box{
+    background:rgba(107,143,163,0.08);
+    border:1px solid #3f5563;
+    border-left:3px solid var(--steel);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    color:var(--limestone);
+  }
+  .deadline-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.06em;
+    color:var(--steel);
+    background:rgba(107,143,163,0.15);
+    padding:3px 8px;
+    border-radius:2px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+
+  /* ---------- COUNTDOWN BAR ---------- */
+  .countdown-bar{
+    max-width:900px;
+    margin:16px auto 0;
+    padding:0 24px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .countdown-chip{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:var(--radius);
+    padding:8px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:118px;
+  }
+  .countdown-chip.passed{ opacity:0.45; }
+  .cd-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9.5px;
+    color:var(--ash);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    white-space:nowrap;
+  }
+  .cd-days{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:17px;
+    color:var(--steel);
+  }
+  .countdown-chip.cil .cd-days{ color:var(--ember); }
+
+  /* ---------- STREAK BAR ---------- */
+  .streak-bar{
+    max-width:900px;
+    margin:12px auto 0;
+    padding:0 24px;
+  }
+  .streak-bar:empty{ display:none; }
+  .streak-box{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .streak-main{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .streak-flame{ font-size:22px; line-height:1; }
+  .streak-text{ display:flex; flex-direction:column; gap:1px; }
+  .streak-count{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    color:var(--limestone);
+  }
+  .streak-label{
+    font-size:11.5px;
+    color:var(--ash);
+  }
+  .streak-dots{
+    display:flex;
+    gap:5px;
+    margin-left:auto;
+  }
+  .streak-dot{
+    width:12px;
+    height:12px;
+    border-radius:3px;
+    background:var(--anthracite-2);
+    border:1px solid var(--seam);
+  }
+  .streak-dot.active{
+    background:var(--ember);
+    border-color:var(--ember);
+  }
+  .streak-best{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ash-dim);
+    white-space:nowrap;
+  }
+  @media (max-width:600px){
+    .streak-dots{ margin-left:0; order:3; width:100%; justify-content:flex-start; }
+  }
+
+  /* ---------- START HERE PANEL ---------- */
+  .start-here{
+    max-width:900px;
+    margin:24px auto 0;
+    padding:0 24px;
+  }
+  .start-here-box{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-left:3px solid var(--ember);
+    border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .start-here-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:var(--ember);
+    margin-bottom:4px;
+  }
+  .start-here-sub{
+    font-size:12.5px;
+    color:var(--ash);
+    margin-bottom:12px;
+    line-height:1.5;
+  }
+  .chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--limestone);
+    background:var(--anthracite-2);
+    border:1px solid var(--seam);
+    padding:6px 10px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:all 0.15s;
+  }
+  .chip:hover{
+    border-color:var(--ember);
+    color:var(--ember);
+  }
+  .pick-btn{
+    margin-top:14px;
+    width:100%;
+    background:rgba(232,147,74,0.1);
+    border:1px solid var(--ember-dim);
+    color:var(--ember);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:10px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    transition:all 0.15s;
+  }
+  .pick-btn:hover{
+    background:rgba(232,147,74,0.18);
+    border-color:var(--ember);
+  }
+
+  /* ---------- FILTER BAR ---------- */
+  .filter-bar{
+    max-width:900px;
+    margin:20px auto 0;
+    padding:0 24px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  #searchBox{
+    flex:1;
+    min-width:200px;
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    color:var(--limestone);
+    font-family:'Inter', sans-serif;
+    font-size:13.5px;
+    padding:10px 14px;
+    border-radius:var(--radius);
+    outline:none;
+    transition:border-color 0.15s;
+  }
+  #searchBox::placeholder{ color:var(--ash-dim); }
+  #searchBox:focus{ border-color:var(--ember-dim); }
+  .flag-filter-btn{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    color:var(--ash);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    white-space:nowrap;
+    transition:all 0.15s;
+  }
+  .flag-filter-btn:hover{ border-color:var(--ember-dim); color:var(--ember); }
+  .flag-filter-btn.active{
+    background:rgba(232,147,74,0.12);
+    border-color:var(--ember);
+    color:var(--ember);
+  }
+
+  /* ---------- BEDROCK (post-admit-card) ---------- */
+  .bedrock{
+    background:var(--anthracite);
+    border:1px solid var(--seam);
+    border-left:3px solid var(--ember);
+    border-radius:var(--radius);
+    padding:20px 20px 6px;
+    margin-top:8px;
+  }
+  .bedrock-note{
+    font-size:12.5px;
+    color:var(--ash);
+    line-height:1.6;
+    margin-bottom:14px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    max-width:900px;
+    margin:36px auto 0;
+    padding:0 24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  .footer-note{
+    font-size:12px;
+    color:var(--ash-dim);
+    font-family:'JetBrains Mono', monospace;
+  }
+  .footer-actions{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .reset-btn{
+    background:transparent;
+    border:1px solid var(--seam);
+    color:var(--ash);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    padding:8px 14px;
+    border-radius:var(--radius);
+    cursor:pointer;
+    letter-spacing:0.04em;
+    transition:all 0.15s;
+  }
+  .reset-btn:hover{ border-color:var(--danger); color:var(--danger); }
+
+  .loading{
+    text-align:center;
+    color:var(--ash-dim);
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:40px;
+  }
+
+  @media (max-width:600px){
+    .stratum-title{ font-size:17px; }
+    .mini-track{ width:50px; }
+    .stratum-meta{ gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">CIL MT (Advt. 03/2026, System) &middot; IBPS SO IT Officer 2026</div>
+  <h1>Excavation Log</h1>
+  <div class="subhead">Every topic here is a seam. Tap to mark it worked. CIL's admit card hasn't dropped yet — IBPS SO has fixed dates (Prelims 29 Aug, Mains 1 Nov). Use the runway on shared fundamentals; they carry across both.</div>
+</div>
+
+<div class="deadline-alert">
+  <div class="deadline-box">
+    <span class="deadline-tag">IBPS SO ONLY</span>
+    <span>Application window closes 21 Jul 2026 — separate from CIL, check you've applied if going for this one.</span>
+  </div>
+</div>
+
+<div class="countdown-bar" id="countdownBar"></div>
+
+<div class="streak-bar" id="streakBar"></div>
+
+<div class="gauge-wrap">
+  <div class="gauge-label">
+    <span>OVERALL DEPTH</span>
+    <span class="depth-value" id="overallPct">0%</span>
+  </div>
+  <div class="gauge-track"><div class="gauge-fill" id="overallFill"></div></div>
+</div>
+
+<div class="start-here">
+  <div class="start-here-box">
+    <div class="start-here-title">★ Start Here — Foundation Level</div>
+    <div class="start-here-sub">7 groups flagged across the log below. These are load-bearing for both exams — clear these before anything else. Tap a chip to jump there.</div>
+    <div class="chip-row" id="chipRow"></div>
+    <button class="pick-btn" id="pickBtn">🎯 Pick something to study right now</button>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <input type="text" id="searchBox" placeholder="Search any topic across every section…">
+  <button class="flag-filter-btn" id="flagFilterBtn">⚑ Flagged only</button>
+</div>
+
+<div class="strata" id="strata"></div>
+
+<div class="footer">
+  <span class="footer-note" id="footerCount">0 / 0 seams cleared</span>
+  <div class="footer-actions">
+    <button class="reset-btn" id="exportBtn">EXPORT PROGRESS</button>
+    <label class="reset-btn" for="importInput" style="cursor:pointer;">IMPORT PROGRESS</label>
+    <input type="file" id="importInput" accept="application/json" style="display:none;">
+    <button class="reset-btn" id="resetBtn">RESET LOG</button>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {
+    id:'reasoning', accent:'#e8934a', title:'Reasoning', sub:'Paper I — shared with GK, Quant & English',
+    phases:[
+      {t:'Phase 1 — Fast wins', items:[
+        ['Alphabetical Series','Forward/backward letter position, opposite letters, letter-group patterns'],
+        ['Coding-Decoding','Letter coding, number coding, substitution coding, matrix coding'],
+        ['Number Series','Missing number, wrong number in series, squares/cubes/prime-based series'],
+        ['Analogy','Word analogy, number analogy, letter analogy']
+      ]},
+      {t:'Phase 2 — Core verbal logic', items:[
+        ['Blood Relation','Family tree diagrams, coded blood relations, generation-based puzzles'],
+        ['Directions','Distance & direction, shadow-based directions, direction + distance combined'],
+        ['Syllogism','Two/three-statement syllogism, possibility cases, Venn diagram method'],
+        ['Statement & Conclusions','Strong vs weak arguments, assumption-based, course of action'],
+        ['Statement & Arguments','Cause and effect reasoning, evaluating argument validity'],
+        ['Decision Making','Rule-based decisions, priority/eligibility-based selection']
+      ]},
+      {t:'Phase 3 — Structured logic', items:[
+        ['Clocks & Calendars','Angle between hands, calendar day-finding, leap year rules'],
+        ['Seating Arrangements','Linear, circular, square/rectangular, floor-based puzzles']
+      ]},
+      {t:'Phase 4 — Non-verbal (low priority for CIL)', items:[
+        ['Mirror Images','Alphabet/number mirror images, clock mirror images'],
+        ['Embedded Figures','Identifying a figure hidden within a complex figure'],
+        ['Non Verbal Series','Figure series, odd-one-out figures'],
+        ['Cubes and Dice','Standard dice, opposite faces, cube painting & cutting']
+      ]},
+      {t:'Phase 5 — Data-based', items:[
+        ['Data Analysis — Charts, Tables, Graphs','Bar graph, pie chart, line graph, tabular data, caselet-style sets']
+      ]}
+    ]
+  },
+  {
+    id:'quant', accent:'#c17a4a', title:'Quantitative Aptitude', sub:'Paper I — direct, formula-driven questions',
+    phases:[
+      {t:'Phase 1 — Foundations', items:[
+        ['Number System','Divisibility rules, factors, remainders, unit digit'],
+        ['LCM & HCF','Prime factorization method, division method'],
+        ['Decimal Fraction','Conversion, simplification, BODMAS'],
+        ['Surds and Indices','Laws of indices, rationalization']
+      ]},
+      {t:'Phase 2 — Core arithmetic', items:[
+        ['Percentage','Percentage change, successive percentage'],
+        ['Ratio & Proportion','Compound ratio, basic partnership problems'],
+        ['Average','Weighted average, average speed'],
+        ['Age','Age ratio problems, age difference problems']
+      ]},
+      {t:'Phase 3 — Applied percentage/ratio', items:[
+        ['Profit & Loss','Cost price/selling price, discount, marked price'],
+        ['Simple Interest – Compound Interest','SI formula, CI formula, difference between SI & CI'],
+        ['Mixture & Allegation','Rule of alligation, replacement problems']
+      ]},
+      {t:'Phase 4 — Rate-based (Time family)', items:[
+        ['Time & Work','Work efficiency, combined work, wage division'],
+        ['Pipes and Cistern','Inlet/outlet pipes, combined filling/emptying'],
+        ['Time, Speed & Distance','Relative speed, average speed, train problems'],
+        ['Boat & Stream','Upstream/downstream speed, speed in still water']
+      ]},
+      {t:'Phase 5 — Geometry & counting', items:[
+        ['Mensuration','2D shapes — area & perimeter; 3D shapes — volume & surface area'],
+        ['Permutation & Combination','Factorial basics, arrangement vs selection'],
+        ['Probability','Classical probability, basic conditional probability']
+      ]},
+      {t:'Phase 6 — Data-based', items:[
+        ['Elementary Statistics','Mean, median, mode, standard deviation']
+      ]}
+    ]
+  },
+  {
+    id:'english', accent:'#d9a15c', title:'English', sub:'Paper I — smallest weightage, direct grammar/vocab style',
+    phases:[
+      {t:'Phase 1 — Vocabulary', items:[
+        ['Synonyms','Contextual word meaning, one-word-substitution overlap'],
+        ['Antonyms','Opposite-meaning word pairs, contextual usage'],
+        ['Idiomatic Use of Words','Common idioms & phrases, phrasal verbs']
+      ]},
+      {t:'Phase 2 — Grammar mechanics', items:[
+        ['Error Spotting','Subject-verb agreement, tense errors, article/preposition errors'],
+        ['Sentence Correction','Same rules as error spotting, but replacement-based'],
+        ['Fill in the Blanks','Single blank, double blank, vocabulary-based blanks'],
+        ['Sentence Completion','Logical completion, contextual fit']
+      ]},
+      {t:'Phase 3 — Sentence-level logic', items:[
+        ['Jumbled Sentences','Rearranging words within a single sentence'],
+        ['Para Jumbles','Paragraph rearrangement, connectors, pronoun reference']
+      ]},
+      {t:'Phase 4 — Comprehension', items:[
+        ['Reading Comprehension','Inference-based questions, vocabulary-in-context, main idea/title']
+      ]}
+    ]
+  },
+  {
+    id:'ga', accent:'#8a9b6e', title:'General Awareness', sub:'Paper I — split static vs. dynamic, not sequential',
+    phases:[
+      {t:'Static — learn once, revise later', items:[
+        ['Indian Polity & Constitution','Fundamental rights/duties, Parliament, judiciary structure, amendments'],
+        ['Indian History','Ancient, medieval, modern India, freedom struggle'],
+        ['Indian Geography & World Geography','Physical features, rivers, climate, world geography basics'],
+        ['General Science — Inventions & Discoveries','Famous inventions, discoveries, scientists'],
+        ['Important Monuments and Places of India','UNESCO sites, famous monuments'],
+        ['National Parks & Wildlife Sanctuaries','Major parks, sanctuaries, tiger reserves'],
+        ['Ports & Power Plants','Major seaports, thermal/hydro/nuclear power plants'],
+        ['National & International Organisations','Headquarters, founding year, member countries'],
+        ['Books & Authors','Notable recent and classic books with authors']
+      ]},
+      {t:'Semi-dynamic — refresh every few months', items:[
+        ['Indian Economy','GDP, inflation, fiscal policy basics'],
+        ['Union Budget (current FY)','Budget highlights, sector allocations, tax changes'],
+        ['Flagship Government Programs','Major PM schemes, ministry-wise flagship programs'],
+        ['Climate Change & SDGs','SDG goal list, major climate summits/agreements'],
+        ['Scientific & Technological Development','Recent ISRO missions, defence tech, Digital India initiatives']
+      ]},
+      {t:'Dynamic — do LAST, close to exam', items:[
+        ['Awards & Honours','Padma awards, Nobel prizes, major sports awards'],
+        ['Sports','Major tournaments, records, recent winners'],
+        ['Current Affairs (National & International)','News from the last 6 months, national + international']
+      ]},
+      {t:'Skill-based — anytime, low effort', items:[
+        ['Uses of Internet & Computer Awareness','Basic internet concepts, email, browsers, common computer terms']
+      ]},
+      {t:'CIL-specific — HIGH priority, start early', items:[
+        ['Coal Sector Awareness in India (subsidiaries, production, reserves, Ministry of Coal schemes)','CIL subsidiaries list, coal production stats, state-wise reserves, Ministry of Coal schemes']
+      ]}
+    ]
+  },
+  {
+    id:'paper2', accent:'#b5544a', title:'Paper II — System Discipline', sub:'GATE CS-style syllabus, moderate difficulty vs. actual GATE',
+    phases:[
+      {t:'Phase 1 — Programming core', items:[
+        ['Programming & Data Structures (C, arrays, stacks, queues, lists, trees, heaps, graphs)','Arrays, linked lists, stacks, queues, trees, BSTs, heaps, graphs, hashing basics'],
+        ['Algorithms (searching, sorting, hashing, complexity, greedy/DP/D&C, graph algorithms)','Sorting (merge/quick/heap), searching, greedy, DP, divide & conquer, BFS/DFS/Dijkstra/MST']
+      ]},
+      {t:'Phase 2 — Engineering Mathematics', items:[
+        ['Discrete Mathematics','Sets, relations, functions, propositional logic, graph theory, combinatorics'],
+        ['Linear Algebra','Matrices, determinants, eigenvalues/eigenvectors, LU decomposition'],
+        ['Calculus','Limits & continuity, differentiation, integration, maxima-minima'],
+        ['Probability & Statistics','Random variables, standard distributions, mean/median/mode, Bayes theorem'],
+        ['Numerical Methods','Root-finding methods, numerical integration, solving differential equations']
+      ]},
+      {t:'Phase 3 — Systems fundamentals', items:[
+        ['Digital Logic','Boolean algebra, K-map minimization, combinational/sequential circuits, number systems'],
+        ['Computer Organization & Architecture','Instruction sets, addressing modes, pipelining, cache/memory hierarchy, I/O'],
+        ['Operating Systems','Process/thread management, CPU scheduling, deadlock, memory management, file systems']
+      ]},
+      {t:'Phase 4 — Theoretical CS', items:[
+        ['Theory of Computation','Finite automata, regular expressions, CFGs, PDAs, Turing machines, pumping lemma'],
+        ['Compiler Design','Lexical analysis, parsing, syntax-directed translation, code optimization']
+      ]},
+      {t:'Phase 5 — HIGH WEIGHTAGE applied topics', items:[
+        ['Databases (ER, relational algebra, SQL, normalization, indexing, transactions)','ER model, relational algebra, SQL, normalization (1NF–BCNF), B/B+ tree indexing, ACID transactions'],
+        ['Computer Networks (OSI/TCP-IP, routing, IP addressing, transport & application layer)','OSI/TCP-IP layers, IP addressing & CIDR, routing protocols, TCP/UDP, DNS/HTTP/FTP']
+      ]}
+    ]
+  },
+  {
+    id:'ibpsso', accent:'#6b8fa3', title:'IBPS SO — IT Officer (Scale I)', sub:'Apply by 21 Jul 2026 &middot; Prelims: 29 Aug 2026 &middot; Mains: 1 Nov 2026 &middot; CRP SPL-XVI, 745 posts overall',
+    phases:[
+      {t:'Prelims — Reasoning (IBPS-specific, NOT in CIL Reasoning)', items:[
+        ['Puzzles & Seating Arrangement (largest weightage in this section)','Box puzzles, floor puzzles, circular arrangement, scheduling puzzles'],
+        ['Inequality','Direct inequality, coded inequality'],
+        ['Data Sufficiency','Judging whether given statements are sufficient to answer']
+      ]},
+      {t:'Prelims — Quantitative Aptitude (IBPS-specific additions)', items:[
+        ['Simplification & Approximation','BODMAS-based simplification, approximation techniques'],
+        ['Data Interpretation (full sets — bar/line/pie/caselet)','Bar graph, line graph, pie chart, table, caselet, mixed DI sets']
+      ]},
+      {t:'Prelims — English (IBPS-specific additions)', items:[
+        ['Cloze Test','Contextual fill-ups, grammar-based blanks, phrase replacement']
+      ]},
+      {t:'Prelims — Professional Knowledge (25 Qs, DOUBLE weight per question)', items:[
+        ['Operating System — basics','Process basics, scheduling basics, memory management basics'],
+        ['DBMS — basics','ER model basics, SQL basics, normalization basics'],
+        ['Computer Networks — basics','OSI/TCP-IP basics, IP addressing basics'],
+        ['Data Structures — basics','Arrays, linked lists, stacks, queues basics']
+      ]},
+      {t:'Mains — Professional Knowledge (Objective, deep dive)', items:[
+        ['Operating System — full depth','Deadlock, virtual memory, file systems, concurrency & synchronization'],
+        ['Database Management System — full depth','Advanced normalization, indexing, transactions & concurrency control'],
+        ['Data Communication & Networking — full depth','Routing protocols, congestion control, application layer protocols'],
+        ['Computer Organization & Microprocessor','Instruction sets, microprocessor architecture, addressing modes'],
+        ['Data Structure — full depth','Trees, graphs, hashing, advanced algorithm application']
+      ]},
+      {t:'IBPS-only additions — NOT in CIL syllabus, need fresh prep', items:[
+        ['Software Engineering','SDLC models, requirement analysis, software testing types'],
+        ['Object-Oriented Programming','Classes/objects, inheritance, polymorphism, encapsulation']
+      ]},
+      {t:'Mains — English & final stage', items:[
+        ['Descriptive English (essay/letter writing) — new for 2026','Essay writing, formal letter/email writing'],
+        ['Interview preparation (technical + HR, 80:20 weight with Mains)','Core IT technical Q&A, HR/behavioral round prep']
+      ]}
+    ]
+  },
+  {
+    id:'admitcard', accent:'#e8934a', title:'Once the Admit Card Drops', sub:'Switch modes: from learning to timed simulation', bedrock:true,
+    phases:[
+      {t:'Final-phase checklist', items:[
+        ['Download & print admit card immediately',''],
+        ['Solve 5–10 full-length previous year papers, timed 3hrs one sitting',''],
+        ['Attempt System/CS-specific PYQs (Testbook) + GATE CS PYQs as backup',''],
+        ['Run at least 3 full Paper-I + Paper-II combined mocks',''],
+        ['Revise Category C GA (Current Affairs, Awards, Sports) fresh',''],
+        ['Revise Union Budget & flagship schemes for current FY',''],
+        ['Re-check qualifying cutoffs for your category',''],
+        ['Final week: revise only from your own notes & solved papers, no new topics','']
+      ]}
+    ]
+  }
+];
+
+const FOCUS_ITEMS = [
+  'Programming & Data Structures (C, arrays, stacks, queues, lists, trees, heaps, graphs)',
+  'Number System','LCM & HCF','Percentage','Ratio & Proportion',
+  'Alphabetical Series','Coding-Decoding','Number Series','Analogy',
+  'Synonyms','Antonyms','Error Spotting',
+  'Digital Logic','Computer Organization & Architecture',
+  'Indian Polity & Constitution','Indian History',
+  'Coal Sector Awareness in India (subsidiaries, production, reserves, Ministry of Coal schemes)'
+];
+
+let progress = {};
+let flagged = {};
+let studyDates = [];
+let searchTerm = '';
+let flagOnlyMode = false;
+const strataEl = document.getElementById('strata');
+
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,40); }
+
+function allTopicIds(){
+  const ids = [];
+  DATA.forEach(sec => sec.phases.forEach((ph, pi) => ph.items.forEach((it, ii) => {
+    ids.push(sec.id + '__' + pi + '__' + slug(it[0]) + ii);
+  })));
+  return ids;
+}
+
+function render(){
+  strataEl.innerHTML = '';
+  let totalDone = 0, totalAll = 0;
+
+  let stratumIndex = -1;
+  DATA.forEach(sec => {
+    stratumIndex++;
+    let secDone = 0, secAll = 0;
+    const stratumDiv = document.createElement('div');
+    stratumDiv.className = 'stratum';
+    stratumDiv.dataset.index = stratumIndex;
+    stratumDiv.style.setProperty('--accent', sec.accent);
+
+    const head = document.createElement('div');
+    head.className = 'stratum-head';
+    head.innerHTML = `
+      <div>
+        <div class="stratum-title-block">
+          <span class="chevron">&#9656;</span>
+          <span class="stratum-title">${sec.title}</span>
+        </div>
+        <div class="stratum-sub">${sec.sub}</div>
+      </div>
+      <div class="stratum-meta">
+        <span class="stratum-count" data-role="count"></span>
+        <div class="mini-track"><div class="mini-fill" data-role="fill"></div></div>
+      </div>
+    `;
+    head.addEventListener('click', () => stratumDiv.classList.toggle('open'));
+
+    const body = document.createElement('div');
+    body.className = 'stratum-body';
+    const inner = document.createElement('div');
+    inner.style.paddingBottom = '4px';
+
+    sec.phases.forEach((ph, pi) => {
+      const phaseDiv = document.createElement('div');
+      phaseDiv.className = 'phase';
+      phaseDiv.innerHTML = `<div class="phase-title">${ph.t}</div>`;
+      const ul = document.createElement('ul');
+      ul.className = 'topic-list';
+
+      ph.items.forEach((it, ii) => {
+        const name = it[0];
+        const sub = it[1];
+        const id = sec.id + '__' + pi + '__' + slug(name) + ii;
+        secAll++; totalAll++;
+        const isDone = !!progress[id];
+        if(isDone){ secDone++; totalDone++; }
+        const isFocus = FOCUS_ITEMS.includes(name);
+        const isFlagged = !!flagged[id];
+        const cwUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('careerwill ' + name);
+        const cwLink = sec.bedrock ? '' : `<a class="cw-link" href="${cwUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()">▶ CareerWill</a>`;
+        const flagBtn = sec.bedrock ? '' : `<button class="flag-btn${isFlagged ? ' flagged-on' : ''}" onclick="event.stopPropagation(); toggleFlag('${id}')" title="Flag for revision">⚑</button>`;
+
+        const li = document.createElement('li');
+        li.className = 'topic' + (isDone ? ' done' : '') + (isFocus ? ' focus' : '') + (isFlagged ? ' flagged' : '');
+        li.dataset.id = id;
+        li.innerHTML = `
+          <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="${sec.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+          <span class="topic-text">
+            <span class="topic-name">${name}</span>
+            ${sub || cwLink ? `<span class="topic-sub">${sub}${sub && cwLink ? ' &middot; ' : ''}${cwLink}</span>` : ''}
+          </span>
+          ${isFocus ? '<span class="focus-badge">START</span>' : ''}
+          ${flagBtn}
+        `;
+        li.addEventListener('click', () => toggleTopic(id));
+        ul.appendChild(li);
+      });
+      phaseDiv.appendChild(ul);
+      inner.appendChild(phaseDiv);
+    });
+
+    if(sec.bedrock){
+      const note = document.createElement('div');
+      note.className = 'bedrock';
+      note.innerHTML = `<div class="bedrock-note">This stratum is your final-phase mode — switch into it the moment the admit card is out. Everything above should already be mostly cleared by then.</div>`;
+      inner.insertBefore(note, inner.firstChild);
+    }
+
+    body.appendChild(inner);
+    stratumDiv.appendChild(head);
+    stratumDiv.appendChild(body);
+    strataEl.appendChild(stratumDiv);
+
+    head.querySelector('[data-role="count"]').textContent = `${secDone}/${secAll}`;
+    head.querySelector('[data-role="fill"]').style.width = secAll ? (secDone/secAll*100) + '%' : '0%';
+  });
+
+  const totalFlagged = Object.values(flagged).filter(Boolean).length;
+  document.getElementById('overallPct').textContent = totalAll ? Math.round(totalDone/totalAll*100) + '%' : '0%';
+  document.getElementById('overallFill').style.width = totalAll ? (totalDone/totalAll*100) + '%' : '0%';
+  document.getElementById('footerCount').textContent = `${totalDone} / ${totalAll} seams cleared` + (totalFlagged ? ` · ${totalFlagged} flagged for revision` : '');
+  buildChips();
+  reopenAll();
+  trackOpenState();
+  applyFilter();
+}
+
+function buildChips(){
+  const chipRow = document.getElementById('chipRow');
+  if(!chipRow) return;
+  chipRow.innerHTML = '';
+  const focusEls = strataEl.querySelectorAll('.topic.focus');
+  focusEls.forEach(li => {
+    const name = li.querySelector('.topic-name').textContent;
+    const shortName = name.length > 26 ? name.slice(0, 24) + '…' : name;
+    const isDone = li.classList.contains('done');
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = (isDone ? '✓ ' : '') + shortName;
+    chip.style.opacity = isDone ? '0.55' : '1';
+    chip.addEventListener('click', () => {
+      const stratum = li.closest('.stratum');
+      if(stratum){
+        stratum.classList.add('open');
+        openStrataIds.add(parseInt(stratum.dataset.index, 10));
+      }
+      li.scrollIntoView({behavior:'smooth', block:'center'});
+      li.style.transition = 'background 0.3s';
+      li.style.background = 'rgba(232,147,74,0.25)';
+      setTimeout(() => { li.style.background = ''; }, 900);
+    });
+    chipRow.appendChild(chip);
+  });
+}
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem('cil_mt_system_progress');
+    if(raw) progress = JSON.parse(raw);
+  }catch(e){
+    progress = {};
+  }
+}
+
+function saveProgress(){
+  try{
+    localStorage.setItem('cil_mt_system_progress', JSON.stringify(progress));
+  }catch(e){
+    console.error('Failed to save progress', e);
+  }
+}
+
+function toggleTopic(id){
+  progress[id] = !progress[id];
+  if(progress[id]) markActiveToday();
+  render();
+  saveProgress();
+  renderStreak();
+}
+
+function toggleFlag(id){
+  flagged[id] = !flagged[id];
+  if(flagged[id]) markActiveToday();
+  saveFlags();
+  render();
+  renderStreak();
+}
+
+let openStrataIds = new Set();
+function reopenAll(){
+  document.querySelectorAll('.stratum').forEach((el, i) => {
+    if(openStrataIds.has(i)) el.classList.add('open');
+  });
+}
+
+function trackOpenState(){
+  strataEl.querySelectorAll('.stratum').forEach((el, i) => {
+    el.querySelector('.stratum-head').addEventListener('click', () => {
+      if(el.classList.contains('open')) openStrataIds.add(i);
+      else openStrataIds.delete(i);
+    });
+  });
+}
+
+function applyFilter(){
+  const term = searchTerm.trim().toLowerCase();
+  document.querySelectorAll('.stratum').forEach(stratumEl => {
+    let stratumHasMatch = false;
+    stratumEl.querySelectorAll('.phase').forEach(phaseEl => {
+      let phaseHasMatch = false;
+      phaseEl.querySelectorAll('.topic').forEach(li => {
+        const nameEl = li.querySelector('.topic-name');
+        const subEl = li.querySelector('.topic-sub');
+        const text = (nameEl ? nameEl.textContent.toLowerCase() : '') + ' ' + (subEl ? subEl.textContent.toLowerCase() : '');
+        const matchesTerm = !term || text.includes(term);
+        const matchesFlag = !flagOnlyMode || li.classList.contains('flagged');
+        const visible = matchesTerm && matchesFlag;
+        li.style.display = visible ? '' : 'none';
+        if(visible) phaseHasMatch = true;
+      });
+      phaseEl.style.display = phaseHasMatch ? '' : 'none';
+      if(phaseHasMatch) stratumHasMatch = true;
+    });
+    if(term || flagOnlyMode){
+      stratumEl.style.display = stratumHasMatch ? '' : 'none';
+      if(stratumHasMatch) stratumEl.classList.add('open');
+    }else{
+      stratumEl.style.display = '';
+    }
+  });
+}
+
+function loadFlags(){
+  try{
+    const raw = localStorage.getItem('cil_mt_system_flags');
+    if(raw) flagged = JSON.parse(raw);
+  }catch(e){
+    flagged = {};
+  }
+}
+
+function saveFlags(){
+  try{
+    localStorage.setItem('cil_mt_system_flags', JSON.stringify(flagged));
+  }catch(e){
+    console.error('Failed to save flags', e);
+  }
+}
+
+function dateStr(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function todayStr(){ return dateStr(new Date()); }
+
+function loadStudyDates(){
+  try{
+    const raw = localStorage.getItem('cil_mt_study_dates');
+    if(raw) studyDates = JSON.parse(raw);
+  }catch(e){
+    studyDates = [];
+  }
+}
+
+function saveStudyDates(){
+  try{
+    localStorage.setItem('cil_mt_study_dates', JSON.stringify(studyDates));
+  }catch(e){
+    console.error('Failed to save study dates', e);
+  }
+}
+
+function markActiveToday(){
+  const t = todayStr();
+  if(!studyDates.includes(t)){
+    studyDates.push(t);
+    saveStudyDates();
+  }
+}
+
+function computeStreak(){
+  const set = new Set(studyDates);
+  const t = todayStr();
+  const studiedToday = set.has(t);
+  let cursor = new Date();
+  if(!studiedToday) cursor.setDate(cursor.getDate() - 1);
+  let current = 0;
+  while(set.has(dateStr(cursor))){
+    current++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  const sorted = [...set].sort();
+  let longest = 0, run = 0, prev = null;
+  sorted.forEach(ds => {
+    const d = new Date(ds + 'T00:00:00');
+    run = (prev && (d - prev) === 86400000) ? run + 1 : 1;
+    longest = Math.max(longest, run);
+    prev = d;
+  });
+  return {current, longest, studiedToday};
+}
+
+function renderStreak(){
+  const box = document.getElementById('streakBar');
+  if(!box) return;
+  const {current, longest, studiedToday} = computeStreak();
+  const last7 = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    last7.push(studyDates.includes(dateStr(d)));
+  }
+  let label;
+  if(current === 0) label = 'No streak yet — check off a topic today to start one';
+  else if(studiedToday) label = 'day streak — nice work today';
+  else label = 'day streak — study something today to keep it alive';
+
+  box.innerHTML = `
+    <div class="streak-box">
+      <div class="streak-main">
+        <span class="streak-flame">${current > 0 ? '🔥' : '💤'}</span>
+        <div class="streak-text">
+          <span class="streak-count">${current > 0 ? current + ' ' : ''}${label}</span>
+        </div>
+      </div>
+      <div class="streak-dots">${last7.map(a => `<span class="streak-dot${a ? ' active' : ''}"></span>`).join('')}</div>
+      <span class="streak-best">Best: ${longest}d</span>
+    </div>
+  `;
+}
+
+function daysUntil(dateStr){
+  const target = new Date(dateStr + 'T00:00:00');
+  const now = new Date();
+  return Math.ceil((target - now) / (1000*60*60*24));
+}
+
+function renderCountdowns(){
+  const bar = document.getElementById('countdownBar');
+  if(!bar) return;
+  const items = [
+    {label:'IBPS Apply Closes', date:'2026-07-21', cls:''},
+    {label:'IBPS Prelims', date:'2026-08-29', cls:''},
+    {label:'IBPS Mains', date:'2026-11-01', cls:''},
+    {label:'CIL Admit Card', date:null, cls:'cil'}
+  ];
+  bar.innerHTML = items.map(it => {
+    if(it.date === null){
+      return `<div class="countdown-chip cil"><span class="cd-label">${it.label}</span><span class="cd-days">TBA</span></div>`;
+    }
+    const d = daysUntil(it.date);
+    let text = d > 0 ? d + 'd left' : (d === 0 ? 'Today' : 'Passed');
+    const passedClass = d < 0 ? ' passed' : '';
+    return `<div class="countdown-chip${passedClass}"><span class="cd-label">${it.label}</span><span class="cd-days">${text}</span></div>`;
+  }).join('');
+}
+
+function pickRandomTopic(){
+  const candidates = [];
+  DATA.forEach(sec => {
+    if(sec.bedrock) return;
+    sec.phases.forEach((ph, pi) => ph.items.forEach((it, ii) => {
+      const id = sec.id + '__' + pi + '__' + slug(it[0]) + ii;
+      if(!progress[id]) candidates.push(id);
+    }));
+  });
+  if(candidates.length === 0){
+    alert('Everything is checked off! Time for full mocks and PYQs.');
+    return;
+  }
+  const focusRemaining = candidates.filter(id => {
+    const li = document.querySelector('[data-id="' + id + '"]');
+    return li && li.classList.contains('focus');
+  });
+  const pool = focusRemaining.length ? focusRemaining : candidates;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const li = document.querySelector('[data-id="' + pick + '"]');
+  if(li){
+    const stratum = li.closest('.stratum');
+    if(stratum){
+      stratum.classList.add('open');
+      openStrataIds.add(parseInt(stratum.dataset.index, 10));
+    }
+    li.style.display = '';
+    const phase = li.closest('.phase');
+    if(phase) phase.style.display = '';
+    stratum.style.display = '';
+    li.scrollIntoView({behavior:'smooth', block:'center'});
+    li.style.transition = 'background 0.3s';
+    li.style.background = 'rgba(232,147,74,0.3)';
+    setTimeout(() => { li.style.background = ''; }, 1200);
+  }
+}
+
+function init(){
+  strataEl.innerHTML = '<div class="loading">Loading your dig log&hellip;</div>';
+  loadProgress();
+  loadFlags();
+  loadStudyDates();
+  render();
+  renderCountdowns();
+  renderStreak();
+  // open the first section by default
+  const first = strataEl.querySelector('.stratum');
+  if(first){ first.classList.add('open'); openStrataIds.add(0); }
+}
+
+document.getElementById('searchBox').addEventListener('input', (e) => {
+  searchTerm = e.target.value;
+  applyFilter();
+});
+
+document.getElementById('flagFilterBtn').addEventListener('click', () => {
+  flagOnlyMode = !flagOnlyMode;
+  document.getElementById('flagFilterBtn').classList.toggle('active', flagOnlyMode);
+  applyFilter();
+});
+
+document.getElementById('pickBtn').addEventListener('click', pickRandomTopic);
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm('Clear your entire excavation log? This cannot be undone.')) return;
+  progress = {};
+  saveProgress();
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(progress, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'cil-mt-progress.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try{
+      const imported = JSON.parse(evt.target.result);
+      progress = Object.assign({}, progress, imported);
+      saveProgress();
+      render();
+      reopenAll();
+    }catch(err){
+      alert("Couldn't read that file — make sure it's a progress export from this tracker.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+init();
+</script>
+</body>
+</html>
